@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Weather & PM2.5 Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Kanit',sans-serif;
+}
+
+body{
+
+    background:linear-gradient(135deg,#d7efff,#8fd3ff,#58b6ff);
+
+    min-height:100vh;
+
+    background-size:400% 400%;
+
+    animation:bg 12s infinite;
+
+    color:#222;
+
+}
+
+@keyframes bg{
+
+0%{background-position:0% 50%;}
+
+50%{background-position:100% 50%;}
+
+100%{background-position:0% 50%;}
+
+}
+
+nav{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:18px 50px;
+
+background:white;
+
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+position:sticky;
+
+top:0;
+
+z-index:999;
+
+}
+
+nav h2{
+
+color:#0a72d8;
+
+}
+
+nav ul{
+
+display:flex;
+
+list-style:none;
+
+gap:25px;
+
+}
+
+nav ul li a{
+
+text-decoration:none;
+
+color:#333;
+
+font-weight:500;
+
+transition:.3s;
+
+}
+
+nav ul li a:hover{
+
+color:#0a72d8;
+
+}
+
+header{
+
+text-align:center;
+
+padding:40px 20px;
+
+}
+
+header h1{
+
+font-size:42px;
+
+color:#0d4f8b;
+
+}
+
+header p{
+
+margin-top:10px;
+
+font-size:18px;
+
+}
+
+.selector{
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+gap:15px;
+
+margin-bottom:30px;
+
+}
+
+.selector select{
+
+padding:12px 18px;
+
+font-size:18px;
+
+border-radius:10px;
+
+border:none;
+
+outline:none;
+
+}
+
+.cards{
+
+width:90%;
+
+max-width:1200px;
+
+margin:auto;
+
+display:grid;
+
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+
+gap:25px;
+
+}
+
+.card{
+
+background:rgba(255,255,255,.35);
+
+backdrop-filter:blur(15px);
+
+padding:30px;
+
+border-radius:25px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.12);
+
+transition:.3s;
+
+}
+
+.card:hover{
+
+transform:translateY(-6px);
+
+}
+
+.card h2{
+
+text-align:center;
+
+color:#0a72d8;
+
+margin-bottom:20px;
+
+}
+
+.big{
+
+font-size:65px;
+
+text-align:center;
+
+margin:20px 0;
+
+color:#004e89;
+
+}
+
+.info{
+
+font-size:18px;
+
+margin:12px 0;
+
+}
+
+#pmValue{
+
+font-size:60px;
+
+text-align:center;
+
+font-weight:bold;
+
+}
+
+.good{
+
+color:#22aa44;
+
+}
+
+.medium{
+
+color:#ff9800;
+
+}
+
+.bad{
+
+color:#f44336;
+
+}
+
+.update{
+
+margin:35px;
+
+text-align:center;
+
+font-size:18px;
+
+}
+
+.buttons{
+
+display:flex;
+
+justify-content:center;
+
+gap:20px;
+
+flex-wrap:wrap;
+
+margin-bottom:50px;
+
+}
+
+.buttons button{
+
+padding:15px 30px;
+
+border:none;
+
+border-radius:30px;
+
+background:#1e88e5;
+
+color:white;
+
+font-size:18px;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+.buttons button:hover{
+
+background:#1565c0;
+
+transform:scale(1.05);
+
+}
+
+.loading{
+
+text-align:center;
+
+font-size:22px;
+
+margin:40px;
+
+display:none;
+
+}
+
+footer{
+
+text-align:center;
+
+padding:25px;
+
+background:white;
+
+margin-top:40px;
+
+}
+
+@media(max-width:768px){
+
+nav{
+
+flex-direction:column;
+
+gap:15px;
+
+padding:20px;
+
+}
+
+nav ul{
+
+flex-direction:column;
+
+text-align:center;
+
+}
+
+header h1{
+
+font-size:30px;
+
+}
+
+.big{
+
+font-size:48px;
+
+}
+
+.buttons{
+
+flex-direction:column;
+
+align-items:center;
+
+}
+
+.buttons button{
+
+width:260px;
+
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ===========================
+     Navbar
+============================ -->
+
+<nav>
+
+    <h2>🌤 Weather Dashboard</h2>
+
+    <ul>
+
+        <li>
+            <a href="index.html">
+                หน้าแรก
+            </a>
+        </li>
+
+        <li>
+            <a href="weather.html">
+                สภาพอากาศ
+            </a>
+        </li>
+
+        <li>
+            <a href="pm25.html">
+                PM2.5
+            </a>
+        </li>
+
+    </ul>
+
+</nav>
+
+<!-- ===========================
+        Header
+============================ -->
+
+<header>
+
+    <h1>
+
+        สภาพอากาศและคุณภาพอากาศ
+
+    </h1>
+
+    <p>
+
+        จังหวัดนครพนม และ จังหวัดสกลนคร
+
+    </p>
+
+</header>
+
+<!-- ===========================
+      Province Selector
+============================ -->
+
+<section class="selector">
+
+    <label>
+
+        เลือกจังหวัด
+
+    </label>
+
+    <select id="province">
+
+        <option value="nakhonphanom">
+
+            นครพนม
+
+        </option>
+
+        <option value="sakonnakhon">
+
+            สกลนคร
+
+        </option>
+
+    </select>
+
+</section>
+
+<!-- ===========================
+         Loading
+============================ -->
+
+<div class="loading" id="loading">
+
+⏳ กำลังโหลดข้อมูล...
+
+</div>
+
+<!-- ===========================
+          Cards
+============================ -->
+
+<section class="cards">
+
+    <!-- Weather -->
+
+    <div class="card">
+
+        <h2>
+
+            ☀️ สภาพอากาศ
+
+        </h2>
+
+        <div class="big" id="temperature">
+
+            --
+
+        </div>
+
+        <div class="info">
+
+            🌤 สภาพ :
+
+            <span id="weather">
+
+                กำลังโหลด...
+
+            </span>
+
+        </div>
+
+        <div class="info">
+
+            💧 ความชื้น :
+
+            <span id="humidity">
+
+                --
+
+            </span>
+
+            %
+
+        </div>
+
+        <div class="info">
+
+            💨 ลม :
+
+            <span id="wind">
+
+                --
+
+            </span>
+
+            km/h
+
+        </div>
+
+    </div>
+
+    <!-- PM2.5 -->
+
+    <div class="card">
+
+        <h2>
+
+            🌫 PM2.5
+
+        </h2>
+
+        <div id="pmValue">
+
+            --
+
+        </div>
+
+        <div
+            class="info"
+            style="text-align:center;font-size:22px;"
+            id="pmStatus">
+
+            กำลังโหลด...
+
+        </div>
+
+        <br>
+
+        <div class="info">
+
+            📍 จังหวัด :
+
+            <span id="provinceName">
+
+                นครพนม
+
+            </span>
+
+        </div>
+
+        <div class="info">
+
+            🕒 อัปเดตล่าสุด :
+
+            <span id="updateTime">
+
+                --
+
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ===========================
+      Navigation Buttons
+============================ -->
+
+<section class="buttons">
+
+    <button
+        onclick="location.href='weather.html'">
+
+        🌦 ดูสภาพอากาศแบบละเอียด
+
+    </button>
+
+    <button
+        onclick="location.href='pm25.html'">
+
+        🌫 ดู PM2.5 แบบละเอียด
+
+    </button>
+
+</section>
+
+<footer>
+
+Weather Dashboard © 2026
+
+</footer>
+
+<!-- ===========================
+      JavaScript
+============================ -->
+
+<script>
+    /* ==========================================
+   จังหวัดและพิกัด
+========================================== */
+
+const provinces = {
+
+    nakhonphanom:{
+
+        name:"นครพนม",
+
+        latitude:17.3920,
+
+        longitude:104.7695
+
+    },
+
+    sakonnakhon:{
+
+        name:"สกลนคร",
+
+        latitude:17.1611,
+
+        longitude:104.1478
+
+    }
+
+};
+
+/* ==========================================
+   อ้างอิง Element
+========================================== */
+
+const provinceSelect=document.getElementById("province");
+
+const loading=document.getElementById("loading");
+
+const provinceName=document.getElementById("provinceName");
+
+const temperature=document.getElementById("temperature");
+
+const weather=document.getElementById("weather");
+
+const humidity=document.getElementById("humidity");
+
+const wind=document.getElementById("wind");
+
+const pmValue=document.getElementById("pmValue");
+
+const pmStatus=document.getElementById("pmStatus");
+
+const updateTime=document.getElementById("updateTime");
+
+/* ==========================================
+   Weather Code
+========================================== */
+
+function weatherText(code){
+
+    const list={
+
+        0:"☀️ ท้องฟ้าแจ่มใส",
+
+        1:"🌤 มีเมฆเล็กน้อย",
+
+        2:"⛅ มีเมฆบางส่วน",
+
+        3:"☁️ เมฆมาก",
+
+        45:"🌫 หมอก",
+
+        48:"🌫 หมอกจัด",
+
+        51:"🌦 ฝนปรอย",
+
+        53:"🌦 ฝนปานกลาง",
+
+        55:"🌧 ฝนหนัก",
+
+        61:"🌧 ฝน",
+
+        63:"🌧 ฝนปานกลาง",
+
+        65:"⛈ ฝนหนัก",
+
+        71:"❄ หิมะ",
+
+        80:"🌦 ฝนตกเป็นช่วง",
+
+        95:"⛈ พายุฝนฟ้าคะนอง"
+
+    };
+
+    return list[code] || "ไม่ทราบ";
+
+}
+/* ==========================================
+   โหลดข้อมูลสภาพอากาศ
+========================================== */
+
+async function loadWeather(){
+
+    loading.style.display="block";
+
+    const province = provinces[provinceSelect.value];
+
+    provinceName.textContent = province.name;
+
+    try{
+
+        const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${province.latitude}&longitude=${province.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FBangkok`;
+
+        const response = await fetch(url);
+
+        if(!response.ok){
+
+            throw new Error("โหลดข้อมูลไม่สำเร็จ");
+
+        }
+
+        const data = await response.json();
+
+        /* -------------------- */
+
+        temperature.textContent =
+            data.current.temperature_2m + " °C";
+
+        humidity.textContent =
+            data.current.relative_humidity_2m;
+
+        wind.textContent =
+            data.current.wind_speed_10m;
+
+        weather.textContent =
+            weatherText(data.current.weather_code);
+
+        /* -------------------- */
+
+        updateTime.textContent =
+            new Date(data.current.time)
+            .toLocaleString("th-TH");
+
+    }
+
+    catch(error){
+
+        temperature.textContent="--";
+
+        humidity.textContent="--";
+
+        wind.textContent="--";
+
+        weather.textContent="ไม่สามารถโหลดข้อมูล";
+
+        console.error(error);
+
+    }
+
+}
+/* ==========================================
+   โหลดข้อมูล PM2.5
+========================================== */
+
+async function loadPM25(){
+
+    const province = provinces[provinceSelect.value];
+
+    try{
+
+        const url =
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${province.latitude}&longitude=${province.longitude}&current=pm2_5,pm10,us_aqi&timezone=Asia%2FBangkok`;
+
+        const response = await fetch(url);
+
+        if(!response.ok){
+
+            throw new Error("โหลดข้อมูล PM2.5 ไม่สำเร็จ");
+
+        }
+
+        const data = await response.json();
+
+        /* ---------------------- */
+
+        const pm = data.current.pm2_5;
+
+        const pm10 = data.current.pm10;
+
+        const aqi = data.current.us_aqi;
+
+        pmValue.textContent = pm.toFixed(1) + " µg/m³";
+
+        /* ---------------------- */
+
+        if(pm <= 15){
+
+            pmStatus.innerHTML =
+            "🟢 ดี";
+
+            pmValue.className = "good";
+
+        }
+
+        else if(pm <= 25){
+
+            pmStatus.innerHTML =
+            "🟡 ปานกลาง";
+
+            pmValue.className = "medium";
+
+        }
+
+        else{
+
+            pmStatus.innerHTML =
+            "🔴 เริ่มมีผลกระทบ";
+
+            pmValue.className = "bad";
+
+        }
+
+        /* ---------------------- */
+
+        pmStatus.innerHTML +=
+        "<br><br>PM10 : " + pm10.toFixed(1) + " µg/m³";
+
+        pmStatus.innerHTML +=
+        "<br>AQI : " + aqi;
+
+    }
+
+    catch(error){
+
+        pmValue.textContent = "--";
+
+        pmStatus.textContent =
+        "ไม่สามารถโหลดข้อมูล";
+
+        console.log(error);
+
+    }
+
+}
+/* ==========================================
+   โหลดข้อมูลทั้งหมด
+========================================== */
+
+async function loadDashboard(){
+
+    loading.style.display = "block";
+
+    await loadWeather();
+
+    await loadPM25();
+
+    loading.style.display = "none";
+
+}
+
+/* ==========================================
+   เมื่อเปลี่ยนจังหวัด
+========================================== */
+
+provinceSelect.addEventListener("change",()=>{
+
+    loadDashboard();
+
+});
+
+/* ==========================================
+   โหลดครั้งแรก
+========================================== */
+
+window.onload=()=>{
+
+    loadDashboard();
+
+};
+
+/* ==========================================
+   จบ JavaScript
+========================================== */
+
+</script>
+
+</body>
+
+</html>

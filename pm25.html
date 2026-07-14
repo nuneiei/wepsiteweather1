@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>PM2.5 Detail</title>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<style>
+
+
+*{
+
+margin:0;
+
+padding:0;
+
+box-sizing:border-box;
+
+font-family:'Kanit',sans-serif;
+
+}
+
+
+
+body{
+
+
+background:linear-gradient(
+
+135deg,
+
+#e0f7ff,
+
+#90caf9,
+
+#42a5f5
+
+);
+
+
+min-height:100vh;
+
+
+color:#222;
+
+
+}
+
+
+
+/* Navbar */
+
+
+nav{
+
+
+background:white;
+
+
+display:flex;
+
+
+justify-content:space-between;
+
+
+align-items:center;
+
+
+padding:20px 50px;
+
+
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+
+
+}
+
+
+
+nav h2{
+
+
+color:#0876d1;
+
+
+}
+
+
+
+nav ul{
+
+
+display:flex;
+
+
+list-style:none;
+
+
+gap:25px;
+
+
+}
+
+
+
+nav a{
+
+
+text-decoration:none;
+
+
+color:#333;
+
+
+}
+
+
+
+nav a:hover{
+
+
+color:#0876d1;
+
+
+}
+
+
+
+/* Header */
+
+
+header{
+
+
+text-align:center;
+
+
+padding:40px;
+
+
+}
+
+
+
+header h1{
+
+
+font-size:40px;
+
+
+color:#07518c;
+
+
+}
+
+
+
+header p{
+
+
+font-size:18px;
+
+
+}
+
+
+
+/* Select */
+
+
+.selector{
+
+
+text-align:center;
+
+
+margin-bottom:30px;
+
+
+}
+
+
+
+select{
+
+
+padding:12px 20px;
+
+
+border:none;
+
+
+border-radius:12px;
+
+
+font-size:18px;
+
+
+}
+
+
+
+/* Cards */
+
+
+.container{
+
+
+width:90%;
+
+
+max-width:1200px;
+
+
+margin:auto;
+
+
+}
+
+
+
+.cards{
+
+
+display:grid;
+
+
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+
+
+gap:25px;
+
+
+}
+
+
+
+.card{
+
+
+background:rgba(255,255,255,.45);
+
+
+backdrop-filter:blur(15px);
+
+
+padding:30px;
+
+
+border-radius:25px;
+
+
+box-shadow:0 10px 25px rgba(0,0,0,.15);
+
+
+text-align:center;
+
+
+}
+
+
+
+.card h2{
+
+
+color:#0876d1;
+
+
+margin-bottom:20px;
+
+
+}
+
+
+
+.value{
+
+
+font-size:55px;
+
+
+font-weight:bold;
+
+
+color:#034d85;
+
+
+}
+
+
+
+.good{
+
+color:#2eaa45;
+
+}
+
+
+.medium{
+
+color:#ff9800;
+
+}
+
+
+.bad{
+
+color:#e53935;
+
+}
+
+/* ==========================
+   Advice Box
+========================== */
+
+.advice{
+
+margin-top:40px;
+
+background:white;
+
+padding:25px;
+
+border-radius:20px;
+
+box-shadow:0 10px 20px rgba(0,0,0,.1);
+
+font-size:18px;
+
+}
+
+
+
+.advice h2{
+
+color:#07518c;
+
+margin-bottom:15px;
+
+}
+
+
+
+/* ==========================
+   Chart
+========================== */
+
+.chart-box{
+
+background:white;
+
+margin-top:40px;
+
+padding:25px;
+
+border-radius:20px;
+
+box-shadow:0 10px 20px rgba(0,0,0,.1);
+
+}
+
+
+
+canvas{
+
+max-height:350px;
+
+}
+
+
+
+/* Responsive */
+
+@media(max-width:768px){
+
+
+nav{
+
+flex-direction:column;
+
+gap:15px;
+
+padding:20px;
+
+}
+
+
+nav ul{
+
+flex-direction:column;
+
+text-align:center;
+
+}
+
+
+header h1{
+
+font-size:30px;
+
+}
+
+
+.value{
+
+font-size:40px;
+
+}
+
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+
+<!-- ==========================
+        Navbar
+========================== -->
+
+
+<nav>
+
+
+<h2>
+
+🌫 PM2.5 Dashboard
+
+</h2>
+
+
+
+<ul>
+
+
+<li>
+
+<a href="index.html">
+
+หน้าแรก
+
+</a>
+
+</li>
+
+
+
+<li>
+
+<a href="weather.html">
+
+สภาพอากาศ
+
+</a>
+
+</li>
+
+
+
+<li>
+
+<a href="pm25.html">
+
+PM2.5
+
+</a>
+
+</li>
+
+
+</ul>
+
+
+</nav>
+
+
+
+<!-- ==========================
+        Header
+========================== -->
+
+
+<header>
+
+
+<h1>
+
+🌫 ตรวจวัดคุณภาพอากาศ PM2.5
+
+</h1>
+
+
+<p>
+
+จังหวัดนครพนม และ จังหวัดสกลนคร
+
+</p>
+
+
+</header>
+
+
+
+
+<!-- ==========================
+        Select Province
+========================== -->
+
+
+<div class="selector">
+
+
+<label>
+
+เลือกจังหวัด :
+
+</label>
+
+
+
+<select id="province">
+
+
+<option value="nakhonphanom">
+
+นครพนม
+
+</option>
+
+
+<option value="sakonnakhon">
+
+สกลนคร
+
+</option>
+
+
+</select>
+
+
+</div>
+
+
+
+
+
+<div class="container">
+
+
+<div class="cards">
+
+
+<!-- PM2.5 -->
+
+
+<div class="card">
+
+
+<h2>
+
+🌫 PM2.5
+
+</h2>
+
+
+
+<div class="value" id="pm25">
+
+--
+
+</div>
+
+
+<p>
+
+µg/m³
+
+</p>
+
+
+
+</div>
+
+
+
+
+<!-- PM10 -->
+
+
+<div class="card">
+
+
+<h2>
+
+🌪 PM10
+
+</h2>
+
+
+
+<div class="value" id="pm10">
+
+--
+
+</div>
+
+
+<p>
+
+µg/m³
+
+</p>
+
+
+</div>
+
+
+
+
+<!-- AQI -->
+
+
+<div class="card">
+
+
+<h2>
+
+📊 AQI
+
+</h2>
+
+
+
+<div class="value" id="aqi">
+
+--
+
+</div>
+
+
+<p>
+
+Air Quality Index
+
+</p>
+
+
+</div>
+
+
+
+<!-- Status -->
+
+
+<div class="card">
+
+
+<h2>
+
+สถานะ
+
+</h2>
+
+
+
+<div class="value" id="status">
+
+--
+
+</div>
+
+
+</div>
+
+
+
+</div>
+
+<!-- ==========================
+      Advice
+========================== -->
+
+
+<div class="advice">
+
+
+<h2>
+
+💡 คำแนะนำสุขภาพ
+
+</h2>
+
+
+<p id="adviceText">
+
+กำลังตรวจสอบคุณภาพอากาศ...
+
+</p>
+
+
+</div>
+
+
+
+
+
+<!-- ==========================
+      Chart
+========================== -->
+
+
+<div class="chart-box">
+
+
+<h2 style="
+text-align:center;
+color:#07518c;
+margin-bottom:20px;
+">
+
+📈 แนวโน้ม PM2.5 รายชั่วโมง
+
+</h2>
+
+
+<canvas id="pmChart"></canvas>
+
+
+</div>
+
+
+
+
+
+
+<!-- ==========================
+      JavaScript
+========================== -->
+
+
+<script>
+
+
+/* ==========================
+   จังหวัด
+========================== */
+
+
+const provinces={
+
+
+nakhonphanom:{
+
+name:"นครพนม",
+
+lat:17.3920,
+
+lon:104.7695
+
+},
+
+
+
+sakonnakhon:{
+
+name:"สกลนคร",
+
+lat:17.1611,
+
+lon:104.1478
+
+}
+
+
+};
+
+
+
+const select =
+document.getElementById("province");
+
+
+
+const pm25 =
+document.getElementById("pm25");
+
+
+const pm10 =
+document.getElementById("pm10");
+
+
+const aqi =
+document.getElementById("aqi");
+
+
+const status =
+document.getElementById("status");
+
+
+const adviceText =
+document.getElementById("adviceText");
+
+
+
+let chart;
+
+
+
+/* ==========================
+   แปลระดับ PM2.5
+========================== */
+
+
+function pmStatus(value){
+
+
+if(value <= 15){
+
+return {
+
+text:"🟢 ดี",
+
+class:"good",
+
+advice:
+"อากาศดี สามารถทำกิจกรรมกลางแจ้งได้ตามปกติ"
+
+};
+
+}
+
+
+
+else if(value <=35){
+
+
+return {
+
+
+text:"🟡 ปานกลาง",
+
+class:"medium",
+
+advice:
+"กลุ่มเสี่ยงควรลดเวลาทำกิจกรรมกลางแจ้ง"
+
+
+};
+
+
+}
+
+
+
+else{
+
+
+return {
+
+
+text:"🔴 มีผลกระทบ",
+
+class:"bad",
+
+advice:
+"ควรสวมหน้ากากและหลีกเลี่ยงกิจกรรมกลางแจ้ง"
+
+
+};
+
+
+}
+
+
+}
+
+
+
+
+// ==========================
+// โหลดข้อมูล PM2.5
+// ==========================
+
+
+async function loadPM(){
+
+
+const province =
+provinces[select.value];
+
+
+
+try{
+
+
+const url =
+
+`https://air-quality-api.open-meteo.com/v1/air-quality?
+latitude=${province.lat}
+&longitude=${province.lon}
+&hourly=
+pm2_5,
+pm10,
+us_aqi
+&current=
+pm2_5,
+pm10,
+us_aqi
+&timezone=Asia%2FBangkok`;
+
+
+
+const response =
+await fetch(url);
+
+
+
+const data =
+await response.json();
+
+
+
+
+/* ==========================
+   Current Data
+========================== */
+
+
+let pm =
+data.current.pm2_5;
+
+
+
+pm25.innerHTML =
+pm.toFixed(1);
+
+
+
+pm10.innerHTML =
+data.current.pm10.toFixed(1);
+
+
+
+if(data.current.us_aqi){
+
+aqi.innerHTML =
+data.current.us_aqi;
+
+}
+
+else{
+
+aqi.innerHTML =
+"-";
+
+}
+
+
+
+
+
+/* ==========================
+   Status
+========================== */
+
+
+let result =
+pmStatus(pm);
+
+
+
+status.innerHTML =
+result.text;
+
+
+
+status.className =
+"value "+result.class;
+
+
+
+adviceText.innerHTML =
+result.advice;
+
+
+
+
+
+/* ==========================
+   Chart Data
+========================== */
+
+
+let labels=[];
+
+let values=[];
+
+
+
+for(let i=0;i<24;i++){
+
+
+labels.push(
+
+data.hourly.time[i]
+.split("T")[1]
+
+);
+
+
+
+values.push(
+
+data.hourly.pm2_5[i]
+
+);
+
+
+}
+
+
+
+
+createChart(labels,values);
+
+
+
+}
+
+
+catch(error){
+
+
+console.log(error);
+
+
+
+pm25.innerHTML="--";
+
+pm10.innerHTML="--";
+
+aqi.innerHTML="--";
+
+status.innerHTML=
+"โหลดข้อมูลไม่ได้";
+
+
+}
+
+
+}
+
+
+
+
+
+// ==========================
+// สร้างกราฟ
+// ==========================
+
+
+function createChart(labels,data){
+
+
+
+const ctx =
+document.getElementById("pmChart");
+
+
+
+if(chart){
+
+chart.destroy();
+
+}
+
+
+
+chart =
+new Chart(ctx,{
+
+
+type:"line",
+
+
+data:{
+
+
+labels:labels,
+
+
+datasets:[{
+
+
+label:"PM2.5 µg/m³",
+
+
+data:data,
+
+
+borderWidth:3,
+
+
+tension:.3
+
+
+}]
+
+
+},
+
+
+
+options:{
+
+
+responsive:true,
+
+
+plugins:{
+
+
+legend:{
+
+
+display:true
+
+
+}
+
+
+},
+
+
+scales:{
+
+
+y:{
+
+
+beginAtZero:true
+
+
+}
+
+
+}
+
+
+}
+
+
+
+});
+
+
+
+}
+
+
+
+
+
+// ==========================
+// เปลี่ยนจังหวัด
+// ==========================
+
+
+select.addEventListener(
+
+"change",
+
+loadPM
+
+);
+
+
+
+
+
+// ==========================
+// โหลดครั้งแรก
+// ==========================
+
+
+window.onload=()=>{
+
+
+loadPM();
+
+
+};
+
+
+
+</script>
+
+
+</body>
+
+
+</html>

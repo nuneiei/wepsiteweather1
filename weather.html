@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Weather Detail</title>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+
+
+<style>
+
+*{
+
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Kanit',sans-serif;
+
+}
+
+
+body{
+
+background:linear-gradient(
+135deg,
+#dff4ff,
+#8bd3ff,
+#42a5f5
+);
+
+min-height:100vh;
+
+color:#222;
+
+}
+
+
+
+/* Navbar */
+
+
+nav{
+
+background:white;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:20px 50px;
+
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+
+}
+
+
+nav h2{
+
+color:#0876d1;
+
+}
+
+
+nav ul{
+
+display:flex;
+
+gap:25px;
+
+list-style:none;
+
+}
+
+
+nav a{
+
+text-decoration:none;
+
+color:#333;
+
+}
+
+
+
+nav a:hover{
+
+color:#0876d1;
+
+}
+
+
+
+/* Header */
+
+
+header{
+
+text-align:center;
+
+padding:40px;
+
+}
+
+
+header h1{
+
+font-size:40px;
+
+color:#07518c;
+
+}
+
+
+
+header p{
+
+font-size:18px;
+
+}
+
+
+
+
+/* Select */
+
+
+.selector{
+
+text-align:center;
+
+margin-bottom:30px;
+
+}
+
+
+
+select{
+
+padding:12px 20px;
+
+font-size:18px;
+
+border:none;
+
+border-radius:12px;
+
+}
+
+
+
+/* Main Card */
+
+
+.container{
+
+width:90%;
+
+max-width:1200px;
+
+margin:auto;
+
+}
+
+
+.current{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(250px,1fr));
+
+gap:25px;
+
+}
+
+
+
+.card{
+
+background:
+rgba(255,255,255,.45);
+
+backdrop-filter:blur(15px);
+
+padding:25px;
+
+border-radius:25px;
+
+box-shadow:
+0 10px 25px rgba(0,0,0,.15);
+
+}
+
+
+
+.card h2{
+
+color:#0876d1;
+
+margin-bottom:20px;
+
+}
+
+
+
+.value{
+
+font-size:45px;
+
+font-weight:bold;
+
+color:#034d85;
+
+}
+
+
+
+.info{
+
+font-size:18px;
+
+margin:12px 0;
+
+}
+
+
+
+</style>
+
+</head>
+<body>
+
+
+<!-- ==========================
+        Navbar
+========================== -->
+
+<nav>
+
+<h2>
+🌤 Weather Detail
+</h2>
+
+
+<ul>
+
+<li>
+<a href="index.html">
+หน้าแรก
+</a>
+</li>
+
+
+<li>
+<a href="weather.html">
+สภาพอากาศ
+</a>
+</li>
+
+
+<li>
+<a href="pm25.html">
+PM2.5
+</a>
+</li>
+
+
+</ul>
+
+</nav>
+
+
+
+<!-- ==========================
+        Header
+========================== -->
+
+
+<header>
+
+<h1>
+🌦 สภาพอากาศแบบละเอียด
+</h1>
+
+
+<p>
+นครพนม และ สกลนคร
+</p>
+
+
+</header>
+
+
+
+<!-- ==========================
+        Select Province
+========================== -->
+
+
+<div class="selector">
+
+
+<label>
+เลือกจังหวัด :
+</label>
+
+
+<select id="province">
+
+
+<option value="nakhonphanom">
+
+นครพนม
+
+</option>
+
+
+<option value="sakonnakhon">
+
+สกลนคร
+
+</option>
+
+
+</select>
+
+
+</div>
+
+
+
+<!-- ==========================
+        Current Weather
+========================== -->
+
+
+<div class="container">
+
+
+<section class="current">
+
+
+
+<!-- Temperature -->
+
+<div class="card">
+
+
+<h2>
+🌡 อุณหภูมิ
+</h2>
+
+
+<div class="value" id="temp">
+
+--
+
+</div>
+
+
+<div class="info">
+
+รู้สึกเหมือน :
+
+<span id="feels">
+
+--
+
+</span>
+
+°C
+
+</div>
+
+
+</div>
+
+
+
+
+<!-- Humidity -->
+
+<div class="card">
+
+
+<h2>
+💧 ความชื้น
+</h2>
+
+
+<div class="value">
+
+<span id="humidity">
+
+--
+
+</span>
+
+%
+
+</div>
+
+
+<div class="info">
+
+ความกดอากาศ :
+
+<span id="pressure">
+
+--
+
+</span>
+
+hPa
+
+</div>
+
+
+</div>
+
+
+
+
+<!-- Wind -->
+
+<div class="card">
+
+
+<h2>
+💨 ลม
+</h2>
+
+
+<div class="value">
+
+<span id="wind">
+
+--
+
+</span>
+
+</div>
+
+
+<div class="info">
+
+ทิศทางลม :
+
+<span id="windDirection">
+
+--
+
+</span>
+
+</div>
+
+
+</div>
+
+
+
+
+<!-- Weather -->
+
+<div class="card">
+
+
+<h2>
+☁️ สภาพอากาศ
+</h2>
+
+
+<div class="value" id="condition">
+
+--
+
+</div>
+
+
+<div class="info">
+
+เมฆ :
+
+<span id="cloud">
+
+--
+
+</span>
+
+%
+
+</div>
+
+
+</div>
+
+
+
+</section>
+
+<!-- ==========================
+      Forecast 7 Days
+========================== -->
+
+
+<section style="margin-top:50px;">
+
+
+<h1 style="
+text-align:center;
+color:#07518c;
+margin-bottom:30px;
+">
+
+📅 พยากรณ์อากาศ 7 วัน
+
+</h1>
+
+
+
+<div id="forecast"
+
+style="
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:20px;
+">
+
+
+<!-- ข้อมูลจะถูกสร้างด้วย JavaScript -->
+
+</div>
+
+
+</section>
+
+
+
+<!-- ==========================
+      Update Time
+========================== -->
+
+
+<div style="
+text-align:center;
+margin:40px;
+font-size:18px;
+">
+
+
+🕒 อัปเดตล่าสุด :
+
+<span id="update">
+
+--
+
+</span>
+
+
+</div>
+
+<script>
+
+
+/* ==========================
+   จังหวัด
+========================== */
+
+
+const provinces={
+
+
+nakhonphanom:{
+
+name:"นครพนม",
+
+lat:17.3920,
+
+lon:104.7695
+
+},
+
+
+sakonnakhon:{
+
+name:"สกลนคร",
+
+lat:17.1611,
+
+lon:104.1478
+
+}
+
+
+};
+
+
+
+const select =
+document.getElementById("province");
+
+
+
+/* Element */
+
+
+const temp =
+document.getElementById("temp");
+
+
+const feels =
+document.getElementById("feels");
+
+
+const humidity =
+document.getElementById("humidity");
+
+
+const pressure =
+document.getElementById("pressure");
+
+
+const wind =
+document.getElementById("wind");
+
+
+const condition =
+document.getElementById("condition");
+
+
+const cloud =
+document.getElementById("cloud");
+
+
+const forecast =
+document.getElementById("forecast");
+
+
+const update =
+document.getElementById("update");
+
+
+
+/* ==========================
+   Weather Description
+========================== */
+
+
+function weatherText(code){
+
+
+const data={
+
+
+0:"☀️ ท้องฟ้าแจ่มใส",
+
+1:"🌤 มีเมฆเล็กน้อย",
+
+2:"⛅ มีเมฆบางส่วน",
+
+3:"☁️ เมฆมาก",
+
+45:"🌫 หมอก",
+
+51:"🌦 ฝนปรอย",
+
+61:"🌧 ฝนตก",
+
+80:"🌦 ฝนเป็นช่วง",
+
+95:"⛈ พายุ"
+
+
+};
+
+
+return data[code] || "ไม่ทราบ";
+
+}
+
+
+
+
+
+
+/* ==========================
+   โหลดข้อมูลสภาพอากาศ
+========================== */
+
+
+async function loadWeather(){
+
+
+const province =
+provinces[select.value];
+
+
+
+try{
+
+
+const url =
+
+`https://api.open-meteo.com/v1/forecast?
+latitude=${province.lat}
+&longitude=${province.lon}
+&current=
+temperature_2m,
+relative_humidity_2m,
+apparent_temperature,
+pressure_msl,
+wind_speed_10m,
+wind_direction_10m,
+weather_code,
+cloud_cover
+&daily=
+weather_code,
+temperature_2m_max,
+temperature_2m_min,
+precipitation_probability_max
+&timezone=Asia%2FBangkok`;
+
+
+
+const response =
+await fetch(url);
+
+
+
+const data =
+await response.json();
+
+
+
+
+/* ==========================
+   Current Weather
+========================== */
+
+
+temp.innerHTML =
+
+data.current.temperature_2m;
+
+
+
+feels.innerHTML =
+
+data.current.apparent_temperature;
+
+
+
+humidity.innerHTML =
+
+data.current.relative_humidity_2m;
+
+
+
+pressure.innerHTML =
+
+data.current.pressure_msl;
+
+
+
+wind.innerHTML =
+
+data.current.wind_speed_10m
++" km/h";
+
+
+
+windDirection.innerHTML =
+
+data.current.wind_direction_10m
++"°";
+
+
+
+condition.innerHTML =
+
+weatherText(
+data.current.weather_code
+);
+
+
+
+cloud.innerHTML =
+
+data.current.cloud_cover;
+
+
+
+
+update.innerHTML =
+
+new Date()
+
+.toLocaleString("th-TH");
+
+
+
+
+/* ==========================
+      Forecast 7 วัน
+========================== */
+
+
+forecast.innerHTML="";
+
+
+
+for(let i=0;i<7;i++){
+
+
+let box=document.createElement("div");
+
+
+box.className="card";
+
+
+
+box.innerHTML=`
+
+<h2>
+
+${data.daily.time[i]}
+
+</h2>
+
+
+<div class="value">
+
+${weatherText(
+data.daily.weather_code[i]
+)}
+
+</div>
+
+
+<div class="info">
+
+🌡 สูงสุด :
+
+${data.daily.temperature_2m_max[i]}
+
+°C
+
+</div>
+
+
+<div class="info">
+
+❄ ต่ำสุด :
+
+${data.daily.temperature_2m_min[i]}
+
+°C
+
+</div>
+
+
+<div class="info">
+
+🌧 ฝน :
+
+${data.daily.precipitation_probability_max[i] || 0}
+
+%
+
+</div>
+
+`;
+
+
+
+forecast.appendChild(box);
+
+
+
+}
+
+
+
+}
+
+
+catch(error){
+
+
+console.log(error);
+
+
+condition.innerHTML=
+
+"ไม่สามารถโหลดข้อมูล";
+
+
+}
+
+
+
+}
+
+
+
+
+/* ==========================
+   เปลี่ยนจังหวัด
+========================== */
+
+
+select.addEventListener(
+"change",
+loadWeather
+);
+
+
+
+
+/* ==========================
+   โหลดครั้งแรก
+========================== */
+
+
+window.onload=()=>{
+
+
+loadWeather();
+
+
+};
+
+
+
+</script>
+
+
+</body>
+
+</html>
